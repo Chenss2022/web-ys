@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="影视仓">
+<meta name="application-name" content="影视仓">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>影视仓 · 网页版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 顶栏 -->
+<header id="topbar">
+  <div class="brand">影视仓</div>
+  <div class="site-picker" id="sitePicker">
+    <button id="siteBtn" class="chip">加载中…</button>
+  </div>
+  <button id="refreshBtn" class="icon-btn" title="刷新">↻</button>
+</header>
+
+<!-- 推荐 / 分类 模式切换 -->
+<div id="modeBar" class="chips-row">
+  <button class="cat active" data-mode="recommend">推荐</button>
+  <button class="cat" data-mode="category">分类</button>
+</div>
+
+<!-- 分类条 -->
+<div id="catBar" class="chips-row hidden"></div>
+
+<!-- 主内容区 -->
+<main id="main">
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty hidden"></div>
+  <div id="loading" class="loading hidden"><span class="spinner"></span></div>
+</main>
+
+<!-- 搜索页 -->
+<section id="searchPage" class="page hidden">
+  <div class="searchbar">
+    <input id="searchInput" type="search" placeholder="片名 / 演员 / 导演" autocomplete="off">
+    <button id="searchBtn" class="primary">搜索</button>
+  </div>
+  <div id="searchGrid" class="grid"></div>
+  <div id="searchEmpty" class="empty hidden"></div>
+</section>
+
+<!-- 收藏页 -->
+<section id="favPage" class="page hidden">
+  <div id="favGrid" class="grid"></div>
+  <div id="favEmpty" class="empty hidden"></div>
+</section>
+
+<!-- 设置页 -->
+<section id="settingsPage" class="page hidden">
+  <div class="card">
+    <label class="label">配置接口（api.json）</label>
+    <textarea id="configInput" rows="3" placeholder="https://…/api.json"></textarea>
+    <div class="row">
+      <button id="loadConfigBtn" class="primary">加载配置</button>
+      <button id="clearConfigBtn" class="ghost">清除</button>
+    </div>
+    <div class="row">
+      <button id="demoConfigBtn" class="ghost">载入示例配置（10 个可用接口）</button>
+    </div>
+    <p class="hint" id="configStatus"></p>
+  </div>
+
+  <div class="card">
+    <label class="label">夸克网盘（仅本地 / 阿里云版）</label>
+    <textarea id="quarkCookie" rows="3" placeholder="粘贴夸克网页版 Cookie：登录 pan.quark.cn 后 F12 → Network → 任意请求的 Cookie 整段复制"></textarea>
+    <div class="row">
+      <button id="quarkCheckBtn" class="primary">保存并检测</button>
+      <button id="quarkClearBtn" class="ghost">清除 Cookie</button>
+    </div>
+    <p class="hint" id="quarkStatus">未配置</p>
+    <p class="hint">Cookie 只保存在本机浏览器 localStorage，由本机/阿里云服务端转发给夸克；不会上传到其他位置。</p>
+  </div>
+
+  <div class="card">
+    <label class="label">UC 网盘（仅本地 / 阿里云版）</label>
+    <textarea id="ucCookie" rows="3" placeholder="粘贴 UC 网盘 Cookie：登录 drive.uc.cn 后 F12 → Network → 任意请求的 Cookie 整段复制（含 __puus/__pus 等）"></textarea>
+    <div class="row">
+      <button id="ucCheckBtn" class="primary">保存并检测</button>
+      <button id="ucClearBtn" class="ghost">清除 Cookie</button>
+    </div>
+    <p class="hint" id="ucStatus">未配置</p>
+    <p class="hint">UC 转存/播放需要 UC 登录 Cookie（保存在本机 localStorage）；百度网盘公开分享无需 Cookie。</p>
+  </div>
+
+  <div class="card">
+    <label class="label">网络通道</label>
+    <div class="row">
+      <label class="radio"><input type="radio" name="proxyMode" value="local" checked> 同源代理（推荐）</label>
+    </div>
+    <div class="row">
+      <label class="radio"><input type="radio" name="proxyMode" value="public"> 公共 CORS 代理</label>
+    </div>
+    <div class="row">
+      <label class="radio"><input type="radio" name="proxyMode" value="direct"> 直连（多数接口会被跨域拦截）</label>
+    </div>
+    <p class="hint">
+      浏览器直连第三方接口会被 CORS 拦截。<b>同源代理</b>指走本站自己的 <code>/proxy</code>：
+      本机跑 <code>serve.py</code>、或部署到 Cloudflare，都是这个模式，会自动生效。
+      <b>公共代理</b>不用服务器但依赖第三方，可能不稳定。
+    </p>
+  </div>
+
+  <div class="card">
+    <label class="label">站点能力</label>
+    <div id="siteStats" class="stats"></div>
+  </div>
+
+  <div class="card">
+    <label class="label">数据</label>
+    <div class="row">
+      <button id="clearHistoryBtn" class="ghost">清空观看记录</button>
+      <button id="clearCacheBtn" class="ghost">清空配置缓存</button>
+    </div>
+    <p class="hint" id="versionHint"></p>
+  </div>
+</section>
+
+<!-- 网盘页 -->
+<section id="panPage" class="page hidden">
+  <div class="card" style="margin:12px">
+    <label class="label">夸克分享链接</label>
+    <textarea id="panUrl" rows="2" placeholder="https://pan.quark.cn/s/xxxx 或带 ?pwd=1234"></textarea>
+    <div class="row">
+      <button id="panListBtn" class="primary">解析文件</button>
+      <button id="panBackBtn" class="ghost" style="display:none">返回上级</button>
+    </div>
+    <p class="hint" id="panStatus">先在「设置」里填写夸克 Cookie</p>
+  </div>
+  <div id="panFiles" style="padding:0 12px 20px"></div>
+</section>
+
+<!-- 底部导航 -->
+<nav id="tabbar">
+  <button class="tab active" data-tab="home"><span>⌂</span><em>首页</em></button>
+  <button class="tab" data-tab="search"><span>⌕</span><em>搜索</em></button>
+  <button class="tab" data-tab="fav"><span>♡</span><em>收藏</em></button>
+  <button class="tab" data-tab="pan"><span>☁</span><em>网盘</em></button>
+  <button class="tab" data-tab="settings"><span>⚙</span><em>设置</em></button>
+</nav>
+
+<!-- 站点选择弹层 -->
+<div id="siteSheet" class="sheet hidden">
+  <div class="sheet-body">
+    <div class="sheet-title">选择站点</div>
+    <div id="siteList" class="site-list"></div>
+    <button class="ghost full" id="siteSheetClose">取消</button>
+  </div>
+</div>
+
+<!-- 详情页 -->
+<div id="detailPage" class="overlay hidden">
+  <div class="detail-scroll">
+    <button class="overlay-close" id="detailClose">‹</button>
+    <div class="detail-head">
+      <img id="detailPic" class="detail-pic" alt="">
+      <div class="detail-meta">
+        <h2 id="detailName"></h2>
+        <div id="detailTags" class="tags"></div>
+        <button id="favBtn" class="fav-btn">♡ 收藏</button>
+      </div>
+    </div>
+    <div id="flagBar" class="chips-row"></div>
+    <div id="episodeGrid" class="ep-grid"></div>
+    <div class="detail-desc">
+      <h3>简介</h3>
+      <p id="detailContent"></p>
+    </div>
+  </div>
+</div>
+
+<!-- 播放页 -->
+<div id="playerPage" class="overlay hidden player">
+  <video id="video" playsinline webkit-playsinline preload="metadata"></video>
+
+  <div class="player-top pui-fade">
+    <button class="overlay-close" id="playerClose">‹</button>
+    <span id="playerTitle"></span>
+    <span id="puiEpCount" class="pui-ep-count"></span>
+    <span id="puiTopRate" class="pui-top-rate"></span>
+  </div>
+
+  <div id="playerTip" class="player-tip hidden"></div>
+
+  <!-- 缓冲转圈 -->
+  <div id="puiSpinner" class="pui-spinner hidden"><i></i></div>
+
+  <!-- 亮度遮罩 / 手势提示 / 双击快进提示 -->
+  <div id="puiDim" class="pui-dim"></div>
+  <div id="puiGesture" class="pui-gesture hidden">
+    <div class="pui-gesture-label"></div>
+    <div class="pui-gesture-bar"><i></i></div>
+  </div>
+  <div id="puiSeekToast" class="pui-seek-toast hidden"></div>
+
+  <!-- 中央大播放键（暂停时显示） -->
+  <button id="puiBigPlay" class="pui-bigplay" aria-label="播放/暂停">
+    <svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    <svg class="ico-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+  </button>
+
+  <!-- 底部控制栏 -->
+  <div id="puiBar" class="pui-bar pui-fade">
+    <div id="puiProgress" class="pui-progress" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="pui-track">
+        <div id="puiBuffered" class="pui-buffered"></div>
+        <div id="puiPlayed" class="pui-played"></div>
+      </div>
+      <div id="puiThumb" class="pui-thumb"></div>
+      <div id="puiHover" class="pui-hover hidden"><span></span></div>
+    </div>
+
+    <div class="pui-row">
+      <button id="puiPrev" class="pui-btn pui-epbtn" aria-label="上一集" title="上一集" disabled>
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      </button>
+      <button id="puiPlay" class="pui-btn" aria-label="播放/暂停">
+        <svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="ico-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <button id="puiNext" class="pui-btn pui-epbtn" aria-label="下一集" title="下一集" disabled>
+        <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+      <span id="puiTime" class="pui-time">00:00 / 00:00</span>
+      <span class="pui-spacer"></span>
+
+      <div class="pui-volwrap">
+        <button id="puiMute" class="pui-btn" aria-label="静音">
+          <svg class="ico-vol-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a6.8 6.8 0 0 1 0 13.4v2.1a8.9 8.9 0 0 0 0-17.6z"/></svg>
+          <svg class="ico-vol-off" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
+        </button>
+        <input id="puiVol" class="pui-vol" type="range" min="0" max="1" step="0.01" value="1" aria-label="音量">
+      </div>
+
+      <button id="puiRate" class="pui-btn pui-textbtn" aria-label="倍速">1.0x</button>
+      <button id="puiSettingsBtn" class="pui-btn" aria-label="播放设置">
+        <svg viewBox="0 0 24 24"><path d="M19.4 13a7.8 7.8 0 0 0 .1-1 7.8 7.8 0 0 0-.1-1l2.1-1.6a.5.5 0 0 0 .1-.7l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4L9.1 5a7.3 7.3 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.7L4.5 11a7.8 7.8 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.7l2 3.4c.1.2.4.3.6.2l2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.7L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+      </button>
+      <button id="puiFull" class="pui-btn" aria-label="全屏">
+        <svg class="ico-fs-on" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        <svg class="ico-fs-off" viewBox="0 0 24 24"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 播放设置面板 -->
+  <div id="puiSettings" class="pui-settings hidden">
+    <div class="pui-set-title">播放设置</div>
+    <div class="pui-set-sec">
+      <div class="pui-set-label">倍速</div>
+      <div id="puiSpeedList" class="pui-set-grid"></div>
+    </div>
+    <div id="puiQualitySec" class="pui-set-sec hidden">
+      <div class="pui-set-label">清晰度</div>
+      <div id="puiQualityList" class="pui-set-grid"></div>
+    </div>
+    <div class="pui-set-sec">
+      <div class="pui-set-label">画面比例</div>
+      <div id="puiFitList" class="pui-set-grid">
+        <button data-fit="contain" class="on">适应</button>
+        <button data-fit="cover">铺满</button>
+        <button data-fit="fill">拉伸</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

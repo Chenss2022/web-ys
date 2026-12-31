@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# IDE / 编辑器
+.idea/
+.vscode/
+
+# 本地构建与部署产物（镜像、压缩包、日志）
+*.tar
+*.zip
+*.log
+
+# 嵌套的 Cloudflare 原型仓库（由 cloudflare/ 自己的 git 管理）
+cloudflare/
+
+# 系统文件
+.DS_Store
+Thumbs.db

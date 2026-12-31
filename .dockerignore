@@ -1,0 +1,9 @@
+# 只需要网页运行文件，构建镜像时不要把其他东西发给 Docker
+cloudflare
+node_modules
+*.zip
+*.md
+check_dom.py
+apprj_relay.py
+截图-*.png
+影视仓网页版_Cloudflare部署包.zip

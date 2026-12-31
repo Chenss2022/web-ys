@@ -1,0 +1,13 @@
+name: ysc-web
+
+services:
+  ysc-web:
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-python:3.11-slim}
+    image: ysc-web:8955
+    container_name: ysc-web
+    ports:
+      - "8955:8955"
+    restart: unless-stopped

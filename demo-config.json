@@ -1,0 +1,179 @@
+{
+  "_comment": "影视仓网页版示例配置 · 10 个 type:1 苹果CMS JSON 接口（新增百度资源 api.apibdzy.com，阿里云可直连）+ apprj:// 热播影视 + 8 个网盘源：Star2网盘、4K指南、花卷网盘、歌网盘、多多网盘、蜡笔网盘、虎斑网盘、木偶网盘。夸克自动转存播放；百度公开分享匿名转码播放；UC 需填 UC Cookie。",
+  "sites": [
+    {
+      "key": "star2",
+      "name": "Star2网盘",
+      "type": 1,
+      "api": "star2://1.star2.cn",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "fourkzn",
+      "name": "4K指南",
+      "type": 1,
+      "api": "fourkzn://4kzn.cc",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "huajuan",
+      "name": "花卷网盘",
+      "type": 1,
+      "api": "huajuan://www.hjzhencai.top",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "ge",
+      "name": "歌网盘",
+      "type": 3,
+      "api": "maccms://ge",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "duoduo",
+      "name": "多多网盘",
+      "type": 3,
+      "api": "maccms://duoduo",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "labi",
+      "name": "蜡笔网盘",
+      "type": 3,
+      "api": "maccms://labi",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "huban",
+      "name": "虎斑网盘",
+      "type": 3,
+      "api": "maccms://huban",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "muou",
+      "name": "木偶网盘",
+      "type": 3,
+      "api": "maccms://muou",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "apprj",
+      "name": "热播影视",
+      "type": 3,
+      "api": "apprj://rbotv",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "mtzy",
+      "name": "茅台资源",
+      "type": 1,
+      "api": "https://caiji.maotaizy.cc/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bfzy",
+      "name": "暴风资源",
+      "type": 1,
+      "api": "https://bfzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "mdzy",
+      "name": "魔都资源",
+      "type": 1,
+      "api": "https://www.mdzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "bdzy",
+      "name": "百度资源",
+      "type": 1,
+      "api": "https://api.apibdzy.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "lzi",
+      "name": "量子资源",
+      "type": 1,
+      "api": "https://cj.lziapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "lzi2",
+      "name": "量子备用",
+      "type": 1,
+      "api": "https://cj.lzcaiji.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "ffzy",
+      "name": "非凡资源",
+      "type": 1,
+      "api": "https://cj.ffzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "ffzy2",
+      "name": "非凡备用",
+      "type": 1,
+      "api": "https://api.ffzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "wujin",
+      "name": "无尽资源",
+      "type": 1,
+      "api": "https://api.wujinapi.me/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "dytt",
+      "name": "电影天堂",
+      "type": 1,
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    }
+  ],
+  "parses": [],
+  "flags": ["qq", "youku", "iqiyi", "mgtv", "bilibili"],
+  "lives": []
+}
